@@ -6,6 +6,7 @@ import { getBooks } from "../services/books";
 import { BookCard } from "./common/Card";
 import { useNotification } from "../hooks/useNotification";
 import type { Book, ServiceResponse } from "../interface/services";
+import { BookListSkeleton } from "./skeletons/Books";
 
 export default function BookList() {
     const queryClient = useQueryClient();
@@ -21,7 +22,7 @@ export default function BookList() {
         refetchOnWindowFocus: false,
         retry: 1,
         onSuccess: (data) => {
-            
+
             const books = data.data || [];
             const itemsPerGroup = 10;
             const newGroupedBooks: Book[][] = [];
@@ -87,7 +88,7 @@ export default function BookList() {
     }
 
     return (
-        <div>
+        <div className="m-4 z-21 w-full max-w-6xl ">
             <div className="mb-4 flex items-center justify-between">
                 <div>
                     <button
@@ -104,6 +105,15 @@ export default function BookList() {
                     >
                         Next
                     </button>
+                    <div className="mt-4">
+                        <button
+                            onClick={() => refetch()}
+                            disabled={isFetching}
+                            className="rounded bg-blue-500 px-3 py-1 text-white disabled:opacity-60"
+                        >
+                            Volver a cargar
+                        </button>
+                    </div>
                 </div>
                 <div className="text-sm text-gray-600">
                     Página {page} {isFetching ? "(actualizando...)" : ""}
@@ -111,10 +121,10 @@ export default function BookList() {
             </div>
 
             {isLoading ? (
-                <p>Loading books...</p>
+                <BookListSkeleton/>
             ) : books.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-                    {books.map((book) => (
+                <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-4 max-w-6xl w-full">
+                    {groupedBooks[currentGroupIndex].map((book) => (
                         <BookCard key={book.id} book={book} />
                     ))}
                 </div>
@@ -122,15 +132,7 @@ export default function BookList() {
                 <p>No books to display.</p>
             )}
 
-            <div className="mt-4">
-                <button
-                    onClick={() => refetch()}
-                    disabled={isFetching}
-                    className="rounded bg-blue-500 px-3 py-1 text-white disabled:opacity-60"
-                >
-                    Volver a cargar
-                </button>
-            </div>
+
         </div>
     );
 }
